@@ -1,0 +1,26 @@
+services:
+  site:
+    image: nginx:1.25-alpine
+    pull_policy: never
+    container_name: google-server-site
+    restart: unless-stopped
+    entrypoint: ["nginx"]
+    command: ["-c", "/etc/nginx/task/ingress.conf", "-g", "daemon off;"]
+    ports:
+      - "192.168.0.3:80:80"
+      - "192.168.0.3:443:443"
+      - "192.168.0.3:18082:18082"
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:size=16m
+      - /var/run:size=1m
+    pids_limit: 64
+    mem_limit: 64m
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./nginx:/etc/nginx/task:ro
+networks:
+  default:
+    external: true
+    name: google-server-site_default
