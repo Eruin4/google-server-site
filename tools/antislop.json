@@ -1,0 +1,350 @@
+{
+  "version": 1,
+  "languages": {
+    ".sh": "shell",
+    ".html": "html",
+    ".htm": "html",
+    ".css": "css",
+    ".yml": "yaml",
+    ".yaml": "yaml",
+    ".conf": "nginx",
+    ".py": "python",
+    ".js": "javascript",
+    ".mjs": "javascript",
+    ".ts": "javascript"
+  },
+  "exclude": [
+    ".git/**",
+    "**/.git/**",
+    "**/__pycache__/**",
+    "tests/fixtures/**",
+    "vendor/**",
+    "generated/**",
+    "**/node_modules/**"
+  ],
+  "ignore_marker": "antislop: ignore",
+  "license_pattern": "(?i)copyright|SPDX-License-Identifier|licensed under|permission is hereby granted|MIT License|Apache License|redistribution and use",
+  "safe_literal_pattern": "(?i)^(?:false|true|none|null|off|on)$|^[$/]|\\.(?:pem|key)$",
+  "python": {
+    "stub_nodes": [
+      "Pass",
+      "Ellipsis"
+    ],
+    "fallback_nodes": [
+      "Constant",
+      "List",
+      "Tuple",
+      "Dict",
+      "Set"
+    ],
+    "terminal_nodes": [
+      "Return",
+      "Raise",
+      "Break",
+      "Continue"
+    ],
+    "exceptions": [
+      "NotImplementedError"
+    ],
+    "abstract_decorators": [
+      "abstractmethod",
+      "abstractclassmethod",
+      "abstractstaticmethod"
+    ],
+    "interface_bases": [
+      "Protocol"
+    ],
+    "stub_function_names": [
+      "stub",
+      "placeholder",
+      "not_implemented"
+    ]
+  },
+  "rules": [
+    {
+      "id": "comment-obvious",
+      "scope": "comment",
+      "pattern": "(?im)^\\s*(?:initialize (?:the )?(?:variable|counter)|increment (?:the )?counter|return (?:the )?(?:result|value)|(?:start|restart|reload|stop) (?:the )?nginx|renew (?:the )?certificates?|test nginx (?:config|configuration)|(?:create|remove|delete) (?:the )?(?:directory|file))\\s*[.!]?\\s*$",
+      "message": "Comment repeats a visible operation",
+      "severity": "warning"
+    },
+    {
+      "id": "comment-step",
+      "scope": "comment",
+      "pattern": "(?im)^\\s*(?:step\\s*\\d+\\s*[:.)-]|\\d+[.)]\\s+|(?:first|next|finally)\\s*[:,])",
+      "message": "Numbered or narrated workflow comment",
+      "severity": "warning"
+    },
+    {
+      "id": "comment-narrator",
+      "scope": "comment",
+      "pattern": "(?i)\\bthis (?:function|method|class|script|block|code) (?:handles|does|is responsible for|will|performs|checks|returns)\\b",
+      "message": "Narrator comment repeats code responsibility",
+      "severity": "warning"
+    },
+    {
+      "id": "comment-divider",
+      "scope": "comment",
+      "pattern": "(?m)(?:[=\\-_*#~\u2500\u2501\u2550]{4,}|[\u250c\u2510\u2514\u2518\u2554\u2557\u255a\u255d\u2502\u2551]|^\\s*[A-Z][A-Z ]{4,}\\s*$)",
+      "message": "Decorative divider or uppercase section banner",
+      "severity": "warning"
+    },
+    {
+      "id": "comment-hedge",
+      "scope": "comment",
+      "pattern": "(?i)\\b(?:should work|probably fine|might fail)\\b",
+      "message": "Hedging comment gives no actionable constraint",
+      "severity": "warning"
+    },
+    {
+      "id": "comment-label",
+      "scope": "comment",
+      "pattern": "(?im)^\\s*(?:main logic|core logic|business logic|helper function|entry point|error handling|note:\\s*this is important|important:\\s*please read)\\s*[.!]?\\s*$",
+      "message": "Empty category label",
+      "severity": "warning"
+    },
+    {
+      "id": "comment-signature",
+      "scope": "comment",
+      "pattern": "(?im)^\\s*(?:@param\\s+(?:\\{[^}]+\\}\\s*)?(\\w+)\\s+(?:the\\s+)?\\1\\.?|@returns?\\s+(?:\\{[^}]+\\}\\s*)?(?:the\\s+)?(?:result|return value)\\.?)\\s*$",
+      "message": "Documentation echoes a parameter or return signature",
+      "severity": "warning"
+    },
+    {
+      "id": "comment-emoji",
+      "scope": "comment",
+      "pattern": "[\\U0001F300-\\U0001FAFF\\u2600-\\u27BF]",
+      "message": "Decorative emoji in comment",
+      "severity": "warning"
+    },
+    {
+      "id": "comment-end",
+      "scope": "comment",
+      "pattern": "(?im)^\\s*end (?:of )?(?:if|for|while|function|class|try|switch|[a-z]+\\(\\))\\s*[.!]?\\s*$",
+      "message": "Comment only marks a block ending",
+      "severity": "warning"
+    },
+    {
+      "id": "placeholder",
+      "scope": "comment",
+      "pattern": "\\b(?:TODO|FIXME|XXX)\\b",
+      "message": "Unfinished-work marker; resolve or record in the report",
+      "severity": "warning"
+    },
+    {
+      "id": "stub-body",
+      "scope": "code",
+      "pattern": "(?i)\\bnot[ _-]implemented\\b",
+      "message": "Unimplemented body",
+      "severity": "error"
+    },
+    {
+      "id": "stub-body",
+      "scope": "code",
+      "pattern": "(?ms)\\b(?:function\\s+)?\\w+\\s*\\(\\s*\\)\\s*\\{\\s*(?::|true|return(?:\\s+(?:0|1))?)\\s*;?\\s*\\}",
+      "message": "Shell function has only a scaffolding body",
+      "severity": "error",
+      "languages": [
+        "shell"
+      ]
+    },
+    {
+      "id": "commented-code",
+      "scope": "comment",
+      "pattern": "(?m)^\\s*(?:(?:if|for|while)\\s+.+(?:;\\s*then|;\\s*do|:)|(?:return|raise|import|from)\\s+\\S|(?:const|let|var)\\s+\\w+\\s*=|[A-Za-z_]\\w*\\s*=(?!=)\\s*\\S|(?:echo|printf|docker|nginx|mkdir|rm|curl)\\s+\\S|[\\w.]+\\([^\\n]*\\)\\s*;?|</?[a-z][^>]*>|(?:location|server_name|proxy_pass|add_header)\\s+[^\\n]+;)",
+      "message": "Comment contains disabled source code",
+      "severity": "warning"
+    },
+    {
+      "id": "empty-handler",
+      "scope": "code",
+      "pattern": "(?s)\\bcatch\\s*(?:\\([^)]*\\))?\\s*\\{\\s*\\}",
+      "message": "Empty exception handler",
+      "severity": "warning",
+      "languages": [
+        "javascript"
+      ]
+    },
+    {
+      "id": "empty-handler",
+      "scope": "code",
+      "pattern": "\\|\\|\\s*\\{\\s*\\}",
+      "message": "Empty shell failure handler",
+      "severity": "warning",
+      "languages": [
+        "shell"
+      ]
+    },
+    {
+      "id": "silent-fallback",
+      "scope": "code",
+      "pattern": "\\|\\|\\s*(?:true\\b|:\\s*(?:[;\\n]|$)|echo\\s+(?:\\x27\\x27|\"\"))",
+      "message": "Failure is replaced by a silent success or empty default",
+      "severity": "warning",
+      "languages": [
+        "shell"
+      ]
+    },
+    {
+      "id": "silent-fallback",
+      "scope": "code",
+      "pattern": "(?s)\\bcatch\\s*(?:\\([^)]*\\))?\\s*\\{\\s*return\\s+(?:null|false|undefined|\\[\\]|\\{\\}|[\\x27\"][\\x27\"])\\s*;?\\s*\\}",
+      "message": "Exception is replaced by a default without context",
+      "severity": "warning",
+      "languages": [
+        "javascript"
+      ]
+    },
+    {
+      "id": "silent-fallback",
+      "scope": "code",
+      "pattern": "(?s)\\b(?:function\\s+)?\\w+\\s*\\(\\s*\\)\\s*\\{[^{}]*\\|\\|\\s*(?:return\\s+0|exit\\s+0)\\s*;?\\s*\\}",
+      "message": "Shell failure handler forces a successful status",
+      "severity": "warning",
+      "languages": [
+        "shell"
+      ]
+    },
+    {
+      "id": "generic-error",
+      "scope": "code",
+      "pattern": "(?i)\\b(?:echo|printf|raise|throw|Error|Exception|RuntimeError|ValueError|error|console\\.error)\\s*(?:\\(\\s*)?[\\x27\"](?:error|failed|an error occurred|something went wrong)[.!\\s]*[\\x27\"]",
+      "message": "Error message lacks operation and context",
+      "severity": "warning"
+    },
+    {
+      "id": "dead-code",
+      "scope": "code",
+      "pattern": "(?m)^\\s*if\\s+(?:false\\s*;\\s*then|\\[\\s+1\\s+=\\s+0\\s+\\]\\s*;\\s*then)",
+      "message": "Constant-false shell branch is unreachable",
+      "severity": "warning",
+      "languages": [
+        "shell"
+      ]
+    },
+    {
+      "id": "dead-code",
+      "scope": "code",
+      "pattern": "\\bif\\s*\\(\\s*false\\s*\\)",
+      "message": "Constant-false branch is unreachable",
+      "severity": "warning",
+      "languages": [
+        "javascript"
+      ]
+    },
+    {
+      "id": "dead-code",
+      "scope": "code",
+      "pattern": "(?m)^\\s*return\\s+[^;\\n]+;\\s*\\n\\s*(?:throw|return|console\\.)",
+      "message": "Statement after an unconditional return",
+      "severity": "warning",
+      "languages": [
+        "javascript"
+      ]
+    },
+    {
+      "id": "hardcoded-secret",
+      "scope": "source",
+      "pattern": "-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----",
+      "message": "kind=private-key",
+      "severity": "error",
+      "kind": "private-key"
+    },
+    {
+      "id": "hardcoded-secret",
+      "scope": "source",
+      "pattern": "\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b",
+      "message": "kind=cloud-access-key",
+      "severity": "error",
+      "kind": "cloud-access-key"
+    },
+    {
+      "id": "hardcoded-secret",
+      "scope": "source",
+      "pattern": "\\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{30,}|AIza[A-Za-z0-9_-]{30,}|sk-(?:proj-)?[A-Za-z0-9_-]{20,})\\b",
+      "message": "kind=service-token",
+      "severity": "error",
+      "kind": "service-token"
+    },
+    {
+      "id": "hardcoded-secret",
+      "scope": "source",
+      "pattern": "(?im)[\"']?\\b[\\w-]*(?:password|passwd|secret[_-]?key|private[_-]?key|secret|token|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret)[\"']?\\s*[:=]\\s*(?:[\"'](?P<value>[A-Za-z0-9_+/.-]{8,})[\"']|(?P<bare>[A-Za-z0-9_+/-]{8,})(?=\\s*(?:[#;\\n]|$)))",
+      "message": "kind=credential-literal",
+      "severity": "error",
+      "kind": "credential-literal"
+    },
+    {
+      "id": "hardcoded-secret",
+      "scope": "source",
+      "pattern": "(?i)\\b(?:https?|postgres(?:ql)?|mysql|redis)://[^\\s:/]+:[^\\s@/$\\{]+@",
+      "message": "kind=url-credential",
+      "severity": "error",
+      "kind": "url-credential"
+    },
+    {
+      "id": "commented-code",
+      "scope": "comment",
+      "pattern": "(?m)^\\s*[a-z-]+\\s*:\\s*[^;\\n]+;",
+      "message": "Comment contains a disabled CSS declaration",
+      "severity": "warning",
+      "languages": [
+        "css",
+        "html"
+      ]
+    },
+    {
+      "id": "commented-code",
+      "scope": "comment",
+      "pattern": "(?m)^\\s*(?:services|image|container_name|ports|volumes|entrypoint|command|restart|environment)\\s*:",
+      "message": "Comment contains disabled Compose configuration",
+      "severity": "warning",
+      "languages": [
+        "yaml"
+      ]
+    },
+    {
+      "id": "commented-code",
+      "scope": "comment",
+      "pattern": "(?m)^\\s*(?:worker_processes|error_log|pid|default_type|access_log|server_tokens|sendfile|listen|root|alias|index|try_files|ssl_certificate|ssl_certificate_key|ssl_protocols)\\s+[^\\n]+;",
+      "message": "Comment contains a disabled nginx directive",
+      "severity": "warning",
+      "languages": [
+        "nginx"
+      ]
+    },
+    {
+      "id": "generic-error",
+      "scope": "code",
+      "pattern": "(?i)\\breturn\\s+5\\d\\d\\s+[\"'](?:error|failed)[.!\\s]*[\"']",
+      "message": "HTTP error message lacks operation and context",
+      "severity": "warning",
+      "languages": [
+        "nginx"
+      ]
+    }
+  ],
+  "structural_rules": [
+    {
+      "id": "stub-body",
+      "severity": "error",
+      "message": "Function has only a scaffolding body"
+    },
+    {
+      "id": "empty-handler",
+      "severity": "warning",
+      "message": "Exception handler silently discards the exception"
+    },
+    {
+      "id": "silent-fallback",
+      "severity": "warning",
+      "message": "Exception handler returns a default without context"
+    },
+    {
+      "id": "dead-code",
+      "severity": "warning",
+      "message": "Statement is provably unreachable"
+    }
+  ],
+  "comment_prefix_pattern": "(?m)^[ \\t]*\\*[ \\t]?"
+}
